@@ -1,0 +1,11 @@
+name: iccm
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - pandas
+  - networkx
+  - matplotlib
+  - seaborn
+  - jupyter
