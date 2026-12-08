@@ -1,0 +1,36 @@
+name: Run notebook
+
+# Manual trigger: GitHub -> Actions tab -> "Run notebook" -> Run workflow
+on:
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360   # GitHub-hosted runners allow at most 6 hours per job
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Execute notebook
+        run: |
+          jupyter nbconvert --to notebook --execute 5_datasets_ICCM_full_process.ipynb \
+            --output executed.ipynb --ExecutePreprocessor.timeout=-1
+          jupyter nbconvert --to html executed.ipynb
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: notebook-output
+          path: |
+            executed.ipynb
+            executed.html
+          if-no-files-found: warn
